@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/p/:id", "destination": "/api/produit?id=:id" },
+    { "source": "/img/:id.jpg", "destination": "/api/og-image?id=:id" }
+  ],
+  "functions": {
+    "api/produit.js": { "includeFiles": "produit.html" }
+  }
+}

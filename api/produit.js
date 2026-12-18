@@ -1,0 +1,57 @@
+// /p/:id — fiche article avec aperçu (Open Graph) pour WhatsApp, Instagram, Facebook…
+// Sert produit.html en ajoutant titre, description et image de l'article dans <head>.
+const fs = require("fs");
+const path = require("path");
+const { fetchProduct } = require("./_shared");
+
+// Retire les balises d'aperçu génériques de produit.html : on les remplace par celles de l'article.
+const TEMPLATE = fs
+  .readFileSync(path.join(process.cwd(), "produit.html"), "utf8")
+  .replace(/^\s*<meta (property="og:|name="twitter:|name="description")[^>]*>\n/gm, "");
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+module.exports = async (req, res) => {
+  const id = String(req.query.id || "");
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "coolestkidz.vercel.app";
+  const origin = "https://" + host;
+  let p = null;
+  try {
+    p = await fetchProduct(id, "id,name,price,description");
+  } catch (e) {
+    console.error(e);
+  }
+
+  const price = p ? new Intl.NumberFormat("fr-FR").format(p.price || 0).replace(/\u202f|\u00a0/g, " ") + " FCFA" : "";
+  const title = p ? p.name + " — " + price : "CoolestKidz — Mode Premium Camerounaise";
+  let base = String((p && p.description) || "Pièce CoolestKidz — qualité premium.").replace(/\s+/g, " ").trim();
+  if (base.length > 160) base = base.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+  const desc = p
+    ? base + " Commande sur WhatsApp."
+    : "Marque de mode premium née au Cameroun. Collections Homme et Femme.";
+  const image = p ? origin + "/img/" + p.id + ".jpg" : origin + "/logo.png";
+  const url = origin + "/p/" + (p ? p.id : id);
+
+  const tags = [
+    '<base href="/">',
+    '<meta property="og:type" content="product">',
+    '<meta property="og:site_name" content="CoolestKidz">',
+    '<meta property="og:title" content="' + esc(title) + '">',
+    '<meta property="og:description" content="' + esc(desc) + '">',
+    '<meta property="og:image" content="' + esc(image) + '">',
+    '<meta property="og:url" content="' + esc(url) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="description" content="' + esc(desc) + '">',
+  ].join("\n  ");
+
+  let html = TEMPLATE.replace("<head>", "<head>\n  " + tags);
+  if (p) html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(p.name) + " — CoolestKidz</title>");
+
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  res.status(p ? 200 : 404).send(html);
+};

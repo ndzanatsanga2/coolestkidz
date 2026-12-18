@@ -151,7 +151,7 @@
     // Sous-marque : lien vers la page de la ligne ; sinon fiche article
     var href = p.sub_brand_id
       ? "sous-marque.html?id=" + p.sub_brand_id
-      : "produit.html?id=" + p.id;
+      : "p/" + p.id;
     var titleHtml =
       '<div class="product-sub">' + escapeHtml(brandLabel) + "</div>" +
       "<h3>" + escapeHtml(p.name) + "</h3>";
@@ -232,7 +232,8 @@
 
   var pdp = document.getElementById("pdp");
   if (pdp) {
-    var id = qs("id");
+    // /produit.html?id=13 ou /p/13 (adresse avec aperçu WhatsApp)
+    var id = qs("id") || (location.pathname.match(/\/p\/(\d+)/) || [])[1];
     (async function () {
       if (!id) {
         pdp.innerHTML = '<div class="empty">Article introuvable.</div>';
@@ -334,7 +335,7 @@
             "\nPrix : " +
             formatPrice(price) +
             "\n\nLien de l'article :\n" +
-            (location.origin + "/produit.html?id=" + data.id);
+            (location.origin + "/p/" + data.id);
           var q = encodeURIComponent(msg);
           var wa1 = document.getElementById("pdpWa1");
           var wa2 = document.getElementById("pdpWa2");
@@ -463,7 +464,7 @@
                 var card = productCard(p);
                 return card.replace(
                   /href="sous-marque\.html\?id=\d+"/,
-                  'href="produit.html?id=' + p.id + '"'
+                  'href="p/' + p.id + '"'
                 );
               }).join("")
             : '<div class="empty">Aucun article lié à cette sous-marque pour le moment.<br><small>Dans l’admin → Sous-marques → Ouvrir → « + Article ».</small></div>';
