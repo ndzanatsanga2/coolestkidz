@@ -405,9 +405,10 @@
       <img src="logo.png" alt="">
       <h1>ADMINISTRATION</h1>
       <p>Gérez articles et sous-marques</p>
+      <input type="email" id="emailInput" placeholder="Email" autocomplete="username">
       <input type="password" id="passwordInput" placeholder="Mot de passe" autocomplete="current-password">
       <button class="btn" style="width:100%" id="loginBtn">Se connecter</button>
-      <p class="login-err" id="loginError">Mot de passe incorrect</p>
+      <p class="login-err" id="loginError">Email ou mot de passe incorrect</p>
     </div>
   </div>
 
@@ -705,7 +706,6 @@
 
   <script>
     const cfg = window.COOLESTKIDZ_CONFIG || {};
-    const PASSWORD = cfg.ADMIN_PASSWORD || 'coolestkidz2026';
     let supabaseClient = null;
     let selectedFile = null;
     let selectedSubFile = null;
@@ -754,28 +754,55 @@
       });
     }
 
-    // Auth
-    if (sessionStorage.getItem('ck_admin_pwd') === PASSWORD) {
+    // Auth — Supabase Auth : la vraie protection est côté base (RLS + is_admin)
+    function showLoginError(msg) {
+      const el = document.getElementById('loginError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function startAdmin() {
+      document.getElementById('loginError').style.display = 'none';
       loginScreen.style.display = 'none';
       adminShell.style.display = 'block';
-      if (initSupabase()) { loadProducts(); loadSubbrands(); loadVitrine(); loadWaSettings(); loadDashboard(); }
+      loadProducts(); loadSubbrands(); loadVitrine(); loadWaSettings(); loadDashboard();
     }
-    document.getElementById('loginBtn').onclick = () => {
-      if (document.getElementById('passwordInput').value === PASSWORD) {
-        sessionStorage.setItem('ck_admin_pwd', PASSWORD);
-        document.getElementById('loginError').style.display = 'none';
-        loginScreen.style.display = 'none';
-        adminShell.style.display = 'block';
-        if (initSupabase()) { loadProducts(); loadSubbrands(); loadVitrine(); loadWaSettings(); loadDashboard(); }
-      } else {
-        document.getElementById('loginError').style.display = 'block';
+    async function checkAdminAndStart() {
+      const { data, error } = await supabaseClient.rpc('is_admin');
+      if (error || data !== true) {
+        await supabaseClient.auth.signOut();
+        showLoginError("Ce compte n'a pas les droits administrateur.");
+        return;
       }
+      startAdmin();
+    }
+    sessionStorage.removeItem('ck_admin_pwd'); // ancien système
+    if (initSupabase()) {
+      supabaseClient.auth.getSession().then(({ data }) => {
+        if (data && data.session) checkAdminAndStart();
+      });
+    } else {
+      showLoginError('Configuration Supabase manquante (config.js).');
+    }
+    document.getElementById('loginBtn').onclick = async () => {
+      if (!supabaseClient) return;
+      const btn = document.getElementById('loginBtn');
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      if (!email || !password) { showLoginError('Email et mot de passe requis.'); return; }
+      btn.disabled = true;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      if (error) { showLoginError('Email ou mot de passe incorrect'); return; }
+      document.getElementById('passwordInput').value = '';
+      checkAdminAndStart();
     };
-    document.getElementById('passwordInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    ['emailInput', 'passwordInput'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('loginBtn').click();
+      });
     });
-    document.getElementById('logoutBtn').onclick = () => {
-      sessionStorage.removeItem('ck_admin_pwd');
+    document.getElementById('logoutBtn').onclick = async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
       location.reload();
     };
 

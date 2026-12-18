@@ -34,10 +34,7 @@ SUPABASE_ANON_KEY: "TON_ANON_KEY_ICI",
 ```
 par tes vraies valeurs.
 
-3. (Optionnel) Change aussi le mot de passe admin :
-```js
-ADMIN_PASSWORD: "ton-mot-de-passe-secret"
-```
+3. Il n’y a **pas** de mot de passe admin dans `config.js` : la connexion admin passe par Supabase Auth (voir « Sécurité » plus bas).
 
 ## Étape 5 : Déployer sur Vercel
 
@@ -62,7 +59,7 @@ Vercel va te donner une URL du type :
 
 - **Site public** : `https://ton-site.vercel.app`
 - **Admin** : `https://ton-site.vercel.app/admin.html`  
-  Mot de passe : celui défini dans `config.js` (par défaut `coolestkidz2026`)
+  Connexion : email + mot de passe du compte admin créé dans Supabase (voir « Sécurité »)
 
 ---
 
@@ -72,17 +69,34 @@ Vercel va te donner une URL du type :
 |---------|------|
 | `index.html` | Site vitrine public |
 | `admin.html` | Panneau d’administration |
-| `config.js` | Clés Supabase + mot de passe admin |
+| `config.js` | Clés Supabase (publiques) |
 | `styles.css` | Design |
 | `script.js` | Logique du site public |
 | `logo.png` | Logo |
 | `supabase-setup.sql` | Script pour créer la table |
 
-## Sécurité (important)
+## Sécurité (important) — compte admin
 
-Pour le moment, les politiques RLS permettent à tout le monde d’écrire dans la table (pratique pour démarrer).  
-Plus tard, on pourra :
-- Activer **Supabase Auth** (connexion email pour l’admin uniquement)
-- Restreindre les politiques d’écriture
+La protection est faite **dans la base Supabase** : tout le monde peut lire, mais seuls les comptes déclarés admin peuvent ajouter / modifier / supprimer. Un visiteur qui récupère la clé de `config.js` ne peut plus rien casser.
 
-Pour un site vitrine de marque, le mot de passe de la page admin + le fait que l’URL `/admin.html` ne soit pas publicisée est déjà une bonne base.
+### 1. Créer le compte admin
+1. Supabase → **Authentication** → **Users** → **Add user** → **Create new user**
+2. Mets ton email et un mot de passe fort, coche **Auto Confirm User**
+3. Supabase → **Authentication** → **Sign In / Providers** → désactive **Allow new users to sign up** (personne d’autre ne peut créer de compte)
+
+### 2. Verrouiller la base
+1. Ouvre `secure-admin.sql`, remplace `REMPLACE-PAR-TON-EMAIL@exemple.com` par l’email du compte créé
+2. Supabase → **SQL Editor** → colle le fichier → **Run**
+3. La dernière ligne doit afficher ton email. Sinon, l’email ne correspond pas au compte.
+
+### Ajouter un autre admin plus tard
+Crée le compte (étape 1), puis dans le SQL Editor :
+```sql
+insert into admin_users (user_id, email)
+select id, email from auth.users where email = 'autre@exemple.com';
+```
+
+### Retirer un admin
+```sql
+delete from admin_users where email = 'autre@exemple.com';
+```
