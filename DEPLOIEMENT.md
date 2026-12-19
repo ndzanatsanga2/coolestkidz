@@ -74,6 +74,27 @@ Vercel va te donner une URL du type :
 | `script.js` | Logique du site public |
 | `logo.png` | Logo |
 | `supabase-setup.sql` | Script pour créer la table |
+| `api/produit.js` | Fiche article `/p/:id` avec aperçu WhatsApp / réseaux sociaux |
+| `api/og-image.js` | Photo d’un article servie en vraie image `/img/:id.jpg` (vignettes + aperçus) |
+| `api/sitemap.js` | Plan du site `/sitemap.xml` pour Google |
+| `vercel.json` | Adresses courtes + en-têtes de sécurité (CSP, anti-iframe…) |
+| `vendor/` | Bibliothèque Supabase, version figée hébergée sur le site |
+| `fonts/` | Polices Archivo et Inter hébergées sur le site (licence OFL) |
+| `404.html` | Page « introuvable » |
+| `robots.txt` | Indique à Google de ne pas indexer l’admin |
+
+## Charte graphique
+
+| Élément | Valeur |
+|---------|--------|
+| Noir | `#0B0B0B` |
+| Blanc | `#FFFFFF` |
+| Os (fonds clairs) | `#F4F2EE` |
+| Rouge cramoisi (logo) | `#C8141C` |
+| Titres | Archivo, majuscules |
+| Texte | Inter |
+
+Toutes les couleurs sont définies en haut de `styles.css` (`:root`).
 
 ## Sécurité (important) — compte admin
 

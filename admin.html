@@ -6,10 +6,13 @@
   <title>Admin — CoolestKidz</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="logo.png">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase-2.120.1.js"></script>
   <script src="config.js"></script>
   <style>
+    @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); }
     :root {
       --red: #C41E24;
       --ink: #111;
@@ -20,7 +23,7 @@
       --warm: #F4F3F0;
       --danger: #B91C1C;
       --ok: #1B7A4A;
-      --font: 'Montserrat', system-ui, sans-serif;
+      --font: 'Inter', system-ui, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: var(--font); background: var(--soft); color: var(--ink); min-height: 100vh; }
@@ -726,10 +729,11 @@
       el.className = 'msg ' + type;
       setTimeout(() => { el.className = 'msg'; }, 4000);
     }
+    // Échappe aussi les guillemets : sûr dans le texte et dans les attributs
     function escapeHtml(t) {
-      const d = document.createElement('div');
-      d.textContent = t || '';
-      return d.innerHTML;
+      return String(t == null ? '' : t)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
     function formatPrice(n) {
       return new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
