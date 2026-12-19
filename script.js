@@ -556,24 +556,8 @@
     });
   }
 
-  // ---------- Images des collections (réglables dans l'admin) ----------
-  (async function () {
-    var hommeBg = document.getElementById("catHommeBg");
-    var femmeBg = document.getElementById("catFemmeBg");
-    if (!hommeBg && !femmeBg) return;
-    var client = getClient();
-    if (!client) return;
-    try {
-      var res = await client.from("site_settings").select("key,value").in("key", ["cat_homme_image", "cat_femme_image"]);
-      if (res.error || !res.data) return;
-      res.data.forEach(function (row) {
-        var src = safeImg(row.value);
-        if (!src || /['"()\\]/.test(src)) return;
-        if (row.key === "cat_homme_image" && hommeBg) hommeBg.style.backgroundImage = "url('" + src + "')";
-        if (row.key === "cat_femme_image" && femmeBg) femmeBg.style.backgroundImage = "url('" + src + "')";
-      });
-    } catch (e) { console.error(e); }
-  })();
+  // Images des collections (réglables dans l'admin) : servies directement par
+  // /cat/homme.jpg et /cat/femme.jpg (voir api/cat-image.js), sans remplacement en JS.
 
   // ---------- Vidéos publicitaires ----------
   var lb = document.getElementById("videoLightbox");
