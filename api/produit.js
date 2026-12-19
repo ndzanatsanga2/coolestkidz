@@ -2,7 +2,7 @@
 // Sert produit.html en ajoutant titre, description et image de l'article dans <head>.
 const fs = require("fs");
 const path = require("path");
-const { fetchProduct } = require("./_shared");
+const { fetchProduct, fetchRows } = require("./_shared");
 
 // Retire les balises d'aperçu génériques de produit.html : on les remplace par celles de l'article.
 const TEMPLATE = fs
@@ -21,7 +21,11 @@ module.exports = async (req, res) => {
   const origin = "https://" + host;
   let p = null;
   try {
-    p = await fetchProduct(id, "id,name,price,description");
+    p = await fetchProduct(id, "id,name,price,description,sub_brand_id");
+    if (p && p.sub_brand_id) {
+      const sb = await fetchRows("sub_brands?select=name&id=eq." + Number(p.sub_brand_id));
+      if (sb && sb[0]) p.brandName = sb[0].name;
+    }
   } catch (e) {
     console.error(e);
   }
@@ -46,9 +50,25 @@ module.exports = async (req, res) => {
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="description" content="' + esc(desc) + '">',
-  ].join("\n  ");
+  ];
+  if (p) {
+    tags.push('<link rel="canonical" href="' + esc(url) + '">');
+    // Données structurées « Produit » pour Google (nom, photo, prix en FCFA, marque)
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.name,
+      image: [image],
+      description: base,
+      url: url,
+      brand: { "@type": "Brand", name: p.brandName || "COOLESTKIDZ" },
+      offers: { "@type": "Offer", url: url, priceCurrency: "XAF", price: Number(p.price) || 0 },
+    };
+    tags.push('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>");
+  }
+  const tagsHtml = tags.join("\n  ");
 
-  let html = TEMPLATE.replace("<head>", "<head>\n  " + tags);
+  let html = TEMPLATE.replace("<head>", "<head>\n  " + tagsHtml);
   if (p) html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(p.name) + " — CoolestKidz</title>");
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
