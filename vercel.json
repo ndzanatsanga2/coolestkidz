@@ -88,5 +88,25 @@
         }
       ]
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      384,
+      640,
+      1080
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 300,
+    "localPatterns": [
+      {
+        "pathname": "^/img/\\d+\\.jpg$",
+        "search": ""
+      }
+    ]
+  }
 }

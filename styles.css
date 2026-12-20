@@ -211,6 +211,28 @@ body.menu-open .header { background: #fff; }
 .marquee span::after { content: "✦"; margin-left: 48px; font-size: 11px; vertical-align: middle; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
+/* ---------- Bandeau défilant de photos (toutes les pièces) ---------- */
+.lookbook { overflow: hidden; padding: clamp(24px, 3.5vw, 44px) 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.lookbook[hidden] { display: none; }
+.lookbook-track { display: flex; width: max-content; animation: lookbook var(--lookbook-duration, 80s) linear infinite; }
+.lookbook-item {
+  flex: none; width: clamp(140px, 17vw, 230px); aspect-ratio: 4 / 5; margin-right: 12px;
+  background: var(--bone); overflow: hidden; cursor: zoom-in; padding: 0;
+}
+.lookbook-item img { width: 100%; height: 100%; object-fit: contain; padding: 7%; mix-blend-mode: multiply; transition: transform .5s var(--ease); }
+.lookbook-item:hover img { transform: scale(1.06); }
+@keyframes lookbook { to { transform: translateX(-50%); } }
+
+/* Fenêtre photo */
+.img-lightbox { position: fixed; inset: 0; z-index: 400; background: rgba(11,11,11,.94); display: flex; align-items: center; justify-content: center; padding: 64px 16px; }
+.img-lightbox[hidden] { display: none; }
+.img-lightbox-frame { background: var(--bone); width: min(92vw, 640px); aspect-ratio: 4 / 5; max-height: 84vh; display: flex; align-items: center; justify-content: center; }
+.img-lightbox-frame img { width: 100%; height: 100%; object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
+.img-lightbox-close { position: absolute; top: 14px; right: 18px; width: 48px; height: 48px; color: #fff; font-size: 34px; line-height: 1; }
+.img-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.95); color: var(--ink); font-size: 18px; z-index: 2; }
+.img-lightbox-nav.prev { left: max(12px, calc(50% - 380px)); }
+.img-lightbox-nav.next { right: max(12px, calc(50% - 380px)); }
+
 /* ---------- Sections ---------- */
 .section { padding: clamp(64px, 9vw, 120px) 0; }
 .section-bone { background: var(--bone); }
@@ -508,6 +530,7 @@ body.menu-open .header { background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lookbook { overflow-x: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }

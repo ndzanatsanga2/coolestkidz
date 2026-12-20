@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261221">
+  <link rel="stylesheet" href="styles.css?v=20261222">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -90,13 +90,23 @@
 
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Wear your culture</span><span>Be the coolest</span><span>Everywhere, every time</span><span>Yaoundé · 2018</span><span>Wear your culture</span><span>Be the coolest</span><span>Everywhere, every time</span><span>Yaoundé · 2018</span></div></div>
 
+    <section class="lookbook" id="lookbook" aria-label="Toutes nos pièces en images">
+      <div class="lookbook-track" id="lookbookTrack"></div>
+    </section>
+    <div class="img-lightbox" id="imgLightbox" hidden role="dialog" aria-modal="true" aria-label="Photo de l’article">
+      <button type="button" class="img-lightbox-close" id="imgLightboxClose" aria-label="Fermer">×</button>
+      <button type="button" class="img-lightbox-nav prev" id="imgLightboxPrev" aria-label="Photo précédente">←</button>
+      <figure class="img-lightbox-frame"><img id="imgLightboxImg" alt=""></figure>
+      <button type="button" class="img-lightbox-nav next" id="imgLightboxNext" aria-label="Photo suivante">→</button>
+    </div>
+
     <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">À la une</span>
+            <span class="eyebrow">Nouveautés</span>
             <h2 class="h2">Pièces en avant</h2>
-            <p>La sélection de la maison, choisie pour vous.</p>
+            <p>Les dernières pièces de la maison, mises à jour à chaque nouvel arrivage.</p>
           </div>
           <a href="homme.html" class="link-arrow">Voir toute la boutique</a>
         </div>
@@ -301,6 +311,6 @@
 
   <script src="vendor/supabase-2.120.1.js"></script>
   <script src="config.js"></script>
-  <script src="script.js?v=20261221"></script>
+  <script src="script.js?v=20261222"></script>
 </body>
 </html>

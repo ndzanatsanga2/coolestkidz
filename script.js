@@ -57,6 +57,20 @@
   function qs(name) { return new URLSearchParams(location.search).get(name); }
 
   function productImageUrl(p) { return "/img/" + p.id + ".jpg"; }
+  // Version réduite de la photo (redimensionnée par Vercel) ; si le service ne répond
+  // pas, l'image d'origine est utilisée automatiquement (voir data-fallback plus bas).
+  function thumbUrl(p, w) {
+    return "/_vercel/image?url=" + encodeURIComponent(productImageUrl(p)) + "&w=" + w + "&q=75";
+  }
+  function thumbImg(p, w, attrs) {
+    return '<img src="' + thumbUrl(p, w) + '" data-fallback="' + productImageUrl(p) + '"' + (attrs || "") + ">";
+  }
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallback && img.getAttribute("src") !== img.dataset.fallback) {
+      img.src = img.dataset.fallback;
+    }
+  }, true);
   function productUrl(p) { return "p/" + p.id; }
 
   async function fetchProducts(client, build) {
@@ -163,17 +177,19 @@
 
   // ---------- Carte article ----------
   // Image et nom ouvrent la fiche ; le nom de la sous-marque ouvre sa page.
-  function productCard(p) {
+  function productCard(p, opts) {
+    opts = opts || {};
     var name = escapeHtml(p.name);
     var href = productUrl(p);
     var brand = p.sub_brand_id
       ? '<a class="product-sub" href="sous-marque.html?id=' + Number(p.sub_brand_id) + '">' + escapeHtml(subBrandName(p.sub_brand_id)) + "</a>"
       : '<span class="product-sub">COOLESTKIDZ</span>';
-    var badge = p.featured ? '<span class="product-badge">Sélection</span>' : "";
+    var badgeText = opts.badge != null ? opts.badge : (p.featured ? "Sélection" : "");
+    var badge = badgeText ? '<span class="product-badge">' + escapeHtml(badgeText) + "</span>" : "";
     return (
       '<article class="product-card">' +
         '<a class="product-img" href="' + href + '" aria-label="' + name + '">' +
-          '<img src="' + productImageUrl(p) + '" alt="' + name + '" loading="lazy" decoding="async" width="400" height="500">' +
+          thumbImg(p, 640, ' alt="' + name + '" loading="lazy" decoding="async" width="400" height="500"') +
           badge +
         "</a>" +
         '<div class="product-info">' +
@@ -184,11 +200,30 @@
       "</article>"
     );
   }
-  function renderGrid(el, list, emptyHtml) {
-    el.innerHTML = list.length ? list.map(productCard).join("") : '<div class="empty">' + emptyHtml + "</div>";
+  function renderGrid(el, list, emptyHtml, opts) {
+    el.innerHTML = list.length
+      ? list.map(function (p) { return productCard(p, opts); }).join("")
+      : '<div class="empty">' + emptyHtml + "</div>";
   }
 
-  // ---------- À la une ----------
+  // Tous les articles, du plus récent au plus ancien (requête partagée par la page)
+  var newestLoaded = null;
+  function loadNewest(client) {
+    if (newestLoaded) return newestLoaded;
+    newestLoaded = (async function () {
+      var res = await client.from("products").select(LIST_FIELDS_NO_SORT)
+        .order("created_at", { ascending: false }).order("id", { ascending: false });
+      if (res.error) {
+        res = await client.from("products").select(LIST_FIELDS_NO_SORT).order("id", { ascending: false });
+      }
+      if (res.error) throw res.error;
+      return res.data || [];
+    })();
+    return newestLoaded;
+  }
+
+  // ---------- Pièces en avant : les 4 derniers articles ajoutés (automatique) ----------
+  var FEATURED_COUNT = 4;
   var featured = document.getElementById("featuredGrid");
   if (featured) {
     (async function () {
@@ -196,11 +231,85 @@
       if (!client) { featured.innerHTML = '<div class="empty">Boutique momentanément indisponible.</div>'; return; }
       try {
         await loadSubBrandMap(client);
-        var list = await fetchProducts(client, function (q) { return q.eq("featured", true); });
-        renderGrid(featured, list, "Aucun article mis en avant pour le moment.");
+        var list = (await loadNewest(client)).slice(0, FEATURED_COUNT);
+        renderGrid(featured, list, "Aucun article pour le moment.", { badge: "Nouveau" });
       } catch (e) {
         console.error(e);
         featured.innerHTML = '<div class="empty">Impossible de charger les articles. Réessayez dans un instant.</div>';
+      }
+    })();
+  }
+
+  // ---------- Bandeau défilant : toutes les pièces, photos seules ----------
+  var lookTrack = document.getElementById("lookbookTrack");
+  if (lookTrack) {
+    (async function () {
+      var client = getClient();
+      var section = document.getElementById("lookbook");
+      if (!client) { if (section) section.hidden = true; return; }
+      try {
+        var all = await loadNewest(client);
+        if (!all.length) { if (section) section.hidden = true; return; }
+        var itemHtml = function (p, i, copy) {
+          return '<button type="button" class="lookbook-item" data-index="' + i + '"' +
+            (copy ? ' aria-hidden="true" tabindex="-1"' : ' aria-label="Agrandir la photo : ' + escapeHtml(p.name) + '"') + ">" +
+            thumbImg(p, 384, ' alt=""' + (i > 7 || copy ? ' loading="lazy"' : "") + ' decoding="async" width="240" height="300"') +
+            "</button>";
+        };
+        // La liste est affichée deux fois à la suite pour un défilement sans fin
+        lookTrack.innerHTML =
+          all.map(function (p, i) { return itemHtml(p, i, false); }).join("") +
+          all.map(function (p, i) { return itemHtml(p, i, true); }).join("");
+        lookTrack.style.setProperty("--lookbook-duration", Math.max(30, all.length * 4) + "s");
+
+        // Fenêtre photo (pop-up)
+        var lbx = document.getElementById("imgLightbox");
+        var lbxImg = document.getElementById("imgLightboxImg");
+        var current = 0;
+        var show = function (i) {
+          current = (i + all.length) % all.length;
+          var p = all[current];
+          lbxImg.src = thumbUrl(p, 1080);
+          lbxImg.dataset.fallback = productImageUrl(p);
+          lbxImg.alt = p.name || "";
+        };
+        var open = function (i) {
+          show(i);
+          lbx.hidden = false;
+          document.body.style.overflow = "hidden";
+          document.getElementById("imgLightboxClose").focus();
+        };
+        var close = function () {
+          lbx.hidden = true;
+          document.body.style.overflow = "";
+          lbxImg.removeAttribute("src");
+        };
+        lookTrack.addEventListener("click", function (e) {
+          var b = e.target.closest(".lookbook-item");
+          if (b) open(Number(b.getAttribute("data-index")));
+        });
+        document.getElementById("imgLightboxClose").addEventListener("click", close);
+        document.getElementById("imgLightboxPrev").addEventListener("click", function () { show(current - 1); });
+        document.getElementById("imgLightboxNext").addEventListener("click", function () { show(current + 1); });
+        lbx.addEventListener("click", function (e) { if (e.target === lbx || e.target.classList.contains("img-lightbox-frame")) close(); });
+        document.addEventListener("keydown", function (e) {
+          if (lbx.hidden) return;
+          if (e.key === "Escape") close();
+          if (e.key === "ArrowLeft") show(current - 1);
+          if (e.key === "ArrowRight") show(current + 1);
+        });
+        // Balayage du doigt dans la fenêtre photo
+        var x0 = null;
+        lbx.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        lbx.addEventListener("touchend", function (e) {
+          if (x0 == null) return;
+          var dx = e.changedTouches[0].clientX - x0;
+          if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+          x0 = null;
+        }, { passive: true });
+      } catch (e) {
+        console.error(e);
+        if (section) section.hidden = true;
       }
     })();
   }
