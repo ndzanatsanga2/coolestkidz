@@ -56,6 +56,25 @@
 
   function qs(name) { return new URLSearchParams(location.search).get(name); }
 
+  // Anciennes adresses (produit.html?id=, sous-marque.html?id=) : indique à Google
+  // l'adresse de référence, pour éviter les « pages en double ».
+  function setCanonical(pathname) {
+    var href = location.origin + pathname;
+    var link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+  function setNoindex() {
+    var m = document.createElement("meta");
+    m.name = "robots";
+    m.content = "noindex";
+    document.head.appendChild(m);
+  }
+
   function productImageUrl(p) { return "/img/" + p.id + ".jpg"; }
   // Version réduite de la photo (redimensionnée par Vercel) ; si le service ne répond
   // pas, l'image d'origine est utilisée automatiquement (voir data-fallback plus bas).
@@ -182,7 +201,7 @@
     var name = escapeHtml(p.name);
     var href = productUrl(p);
     var brand = p.sub_brand_id
-      ? '<a class="product-sub" href="sous-marque.html?id=' + Number(p.sub_brand_id) + '">' + escapeHtml(subBrandName(p.sub_brand_id)) + "</a>"
+      ? '<a class="product-sub" href="sous-marque/' + Number(p.sub_brand_id) + '">' + escapeHtml(subBrandName(p.sub_brand_id)) + "</a>"
       : '<span class="product-sub">COOLESTKIDZ</span>';
     var badgeText = opts.badge != null ? opts.badge : (p.featured ? "Sélection" : "");
     var badge = badgeText ? '<span class="product-badge">' + escapeHtml(badgeText) + "</span>" : "";
@@ -396,7 +415,8 @@
       var notFound = function () {
         pdp.innerHTML = '<div class="empty">Article introuvable.<br><br><a class="btn btn-outline" href="homme.html">Retour à la boutique</a></div>';
       };
-      if (!id || !/^\d+$/.test(String(id))) { notFound(); return; }
+      if (!id || !/^\d+$/.test(String(id))) { setNoindex(); notFound(); return; }
+      setCanonical("/p/" + id);
       var client = getClient();
       if (!client) { pdp.innerHTML = '<div class="empty">Boutique momentanément indisponible.</div>'; return; }
       try {
@@ -450,7 +470,7 @@
         var firstPrice = gal[0].price != null && gal[0].price !== "" ? Number(gal[0].price) : data.price;
         var firstLabel = gal[0].label || "";
         var brandHtml = data.sub_brand_id
-          ? '<a href="sous-marque.html?id=' + Number(data.sub_brand_id) + '">' + escapeHtml(subBrandName(data.sub_brand_id)) + "</a>"
+          ? '<a href="sous-marque/' + Number(data.sub_brand_id) + '">' + escapeHtml(subBrandName(data.sub_brand_id)) + "</a>"
           : "COOLESTKIDZ";
 
         pdp.innerHTML =
@@ -557,6 +577,7 @@
         }
       } catch (e) {
         console.error(e);
+        setNoindex();
         notFound();
       }
     })();
@@ -581,7 +602,7 @@
             ? '<img src="' + escapeHtml(logo) + '" alt="' + escapeHtml(s.name) + '" loading="lazy">'
             : '<div class="ph">' + escapeHtml(s.name || "?") + "</div>";
           return (
-            '<a class="sb-card" href="sous-marque.html?id=' + Number(s.id) + '">' +
+            '<a class="sb-card" href="sous-marque/' + Number(s.id) + '">' +
               '<div class="sb-card-img">' + img + "</div>" +
               '<div class="sb-card-body">' +
                 "<h3>" + escapeHtml(s.name) + "</h3>" +
@@ -601,11 +622,13 @@
   // ---------- Page d'une sous-marque ----------
   var sbTitle = document.getElementById("sbTitle");
   if (sbTitle) {
-    var sbIdRaw = qs("id");
+    var sbIdRaw = qs("id") || (location.pathname.match(/\/sous-marque\/(\d+)/) || [])[1];
     var sbId = sbIdRaw ? Number(sbIdRaw) : NaN;
     var pgrid = document.getElementById("productsGrid");
     (async function () {
       var client = getClient();
+      if (sbIdRaw && !isNaN(sbId)) setCanonical("/sous-marque/" + sbId);
+      else setNoindex();
       if (!client || !sbIdRaw || isNaN(sbId)) {
         if (pgrid) pgrid.innerHTML = '<div class="empty">Sous-marque introuvable.</div>';
         return;

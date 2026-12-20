@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     console.error(e);
   }
   const urls = PAGES.map((p) => origin + "/" + p)
-    .concat(subs.map((s) => origin + "/sous-marque.html?id=" + Number(s.id)))
+    .concat(subs.map((s) => origin + "/sous-marque/" + Number(s.id)))
     .concat(products.map((p) => origin + "/p/" + Number(p.id)));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((u) => "  <url><loc>" + u.replace(/&/g, "&amp;") + "</loc></url>").join("\n") + "\n</urlset>\n";

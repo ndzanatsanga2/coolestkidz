@@ -5,6 +5,10 @@
       "destination": "/api/produit?id=:id"
     },
     {
+      "source": "/sous-marque/:id",
+      "destination": "/api/sous-marque?id=:id"
+    },
+    {
       "source": "/img/:id.jpg",
       "destination": "/api/og-image?id=:id"
     },
@@ -20,6 +24,9 @@
   "functions": {
     "api/produit.js": {
       "includeFiles": "produit.html"
+    },
+    "api/sous-marque.js": {
+      "includeFiles": "sous-marque.html"
     }
   },
   "headers": [
