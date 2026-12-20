@@ -576,30 +576,67 @@
     var c = document.getElementById("videoLightboxClose");
     if (c) c.focus();
   }
-  // Les vidéos ne se chargent qu'en arrivant à l'écran (économise les données mobiles),
-  // puis tournent en boucle muette continue, sans contrôles.
+  // Vidéos : démarrent seules dès que la section approche de l'écran, puis tournent
+  // en boucle muette continue, sans contrôles ni pause. Elles ne se téléchargent
+  // qu'à ce moment-là (économise les données mobiles).
+  var brandVideos = Array.prototype.slice.call(document.querySelectorAll(".brand-video"));
+  function startVideo(v) {
+    if (!v.dataset.started) {
+      v.dataset.started = "1";
+      v.autoplay = true;
+      v.preload = "auto";
+    }
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+  // Relance toute vidéo démarrée qui serait à l'arrêt (refus du navigateur,
+  // mode économie d'énergie, réseau lent, retour sur l'onglet…)
+  function resumeVideos() {
+    brandVideos.forEach(function (v) {
+      if (v.dataset.started && v.paused && !v.dataset.allowPause) startVideo(v);
+    });
+  }
   var videoObserver = "IntersectionObserver" in window
     ? new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var v = en.target;
-          videoObserver.unobserve(v);
-          v.dataset.started = "1";
-          v.preload = "auto";
-          v.play().catch(function () {});
+          en.target.dataset.visible = en.isIntersecting ? "1" : "";
         });
-      }, { rootMargin: "200px 0px" })
+        // Dès que la section arrive à l'écran, toutes ses vidéos démarrent
+        // (y compris celles encore cachées à droite du carrousel sur mobile)
+        if (entries.some(function (en) { return en.isIntersecting; })) {
+          brandVideos.forEach(function (v) { v.dataset.visible = "1"; startVideo(v); });
+        }
+      }, { rootMargin: "400px 0px" })
     : null;
-  document.querySelectorAll(".brand-video").forEach(function (v) {
+  if (brandVideos.length) {
+    setInterval(function () {
+      if (document.hidden) return;
+      brandVideos.forEach(function (v) {
+        if (v.dataset.started && v.dataset.visible && v.paused && !v.dataset.allowPause) startVideo(v);
+      });
+    }, 1500);
+    // Le premier contact avec l'écran débloque la lecture sur les téléphones qui la refusent
+    ["touchstart", "touchend", "pointerdown", "click", "keydown", "scroll"].forEach(function (ev) {
+      window.addEventListener(ev, resumeVideos, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) resumeVideos(); });
+    window.addEventListener("pageshow", resumeVideos);
+  }
+  brandVideos.forEach(function (v) {
     v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
     v.loop = true;
     v.controls = false;
     v.setAttribute("playsinline", "");
-    var tryPlay = function () { if (v.dataset.started) v.play().catch(function () {}); };
-    v.addEventListener("loadeddata", tryPlay);
-    v.addEventListener("pause", function () { if (!v.dataset.allowPause) tryPlay(); });
+    v.setAttribute("webkit-playsinline", "");
+    ["loadedmetadata", "loadeddata", "canplay", "stalled", "suspend"].forEach(function (ev) {
+      v.addEventListener(ev, function () { if (v.dataset.started && v.paused) startVideo(v); });
+    });
+    v.addEventListener("pause", function () { if (!v.dataset.allowPause && v.dataset.started) startVideo(v); });
+    v.addEventListener("ended", function () { v.currentTime = 0; startVideo(v); });
     if (videoObserver) videoObserver.observe(v);
-    else { v.dataset.started = "1"; tryPlay(); }
+    else startVideo(v);
     var item = v.closest(".pub-item") || v;
     item.addEventListener("click", function (e) { e.preventDefault(); openLightbox(v); });
     item.addEventListener("keydown", function (e) {
