@@ -147,9 +147,9 @@ def render(name, title, ids, slide=1.8, intro=1.6, outro=2.6):
     print(name, f"{total:.1f}s", nframes, "images")
 
 VIDEOS = [
-    ("pub-mon-poison", "Mon Poison · Nouveautés", [37, 35, 34, 33, 32, 31]),
-    ("pub-signature", "Signature Coolestkidz", [7, 13, 14, 15, 18, 30]),
-    ("pub-essentiels", "Les essentiels", [36, 19, 17, 16, 10, 23]),
+    ("film-mon-poison", "Mon Poison · Nouveautés", [37, 35, 34, 33, 32, 31]),
+    ("film-signature", "Signature Coolestkidz", [7, 13, 14, 15, 18, 30]),
+    ("film-essentiels", "Les essentiels", [36, 19, 17, 16, 10, 23]),
 ]
 only = sys.argv[4:] or [v[0] for v in VIDEOS]
 for n, t, ids in VIDEOS:

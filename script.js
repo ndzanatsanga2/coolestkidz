@@ -127,7 +127,7 @@
 
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  // ---------- Liens vers une section (ex. « Publicité » → index.html#publicite) ----------
+  // ---------- Liens vers une section (ex. « Publicité » → campagnes.html, ou index.html#campagnes) ----------
   // Le contenu chargé ensuite (bandeau, articles) pousse les sections vers le bas :
   // on se réaligne sur la section visée tant que le visiteur n'a pas défilé lui-même.
   var userScrolled = false;
@@ -803,7 +803,7 @@
     v.addEventListener("ended", function () { v.currentTime = 0; startVideo(v); });
     if (videoObserver) videoObserver.observe(v);
     else startVideo(v);
-    var item = v.closest(".pub-item") || v;
+    var item = v.closest(".film-item") || v;
     item.addEventListener("click", function (e) { e.preventDefault(); openLightbox(v); });
     item.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(v); }

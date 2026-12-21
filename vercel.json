@@ -115,5 +115,17 @@
         "search": ""
       }
     ]
-  }
+  },
+  "redirects": [
+    {
+      "source": "/publicite.html",
+      "destination": "/campagnes.html",
+      "permanent": true
+    },
+    {
+      "source": "/media/pub-:name.mp4",
+      "destination": "/media/film-:name.mp4",
+      "permanent": true
+    }
+  ]
 }

@@ -282,20 +282,20 @@ body.menu-open .header { background: #fff; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 /* ---------- Publicité (vidéos) ---------- */
-.pub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.pub-item { position: relative; cursor: pointer; }
-.pub-item .video-frame { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #000; }
-.pub-item video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), opacity .3s; }
-.pub-item:hover video { transform: scale(1.03); }
-.pub-play {
+.film-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.film-item { position: relative; cursor: pointer; }
+.film-item .video-frame { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #000; }
+.film-item video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), opacity .3s; }
+.film-item:hover video { transform: scale(1.03); }
+.film-zoom {
   position: absolute; left: 14px; top: 14px; z-index: 2;
   width: 44px; height: 44px; border-radius: 50%;
   background: rgba(255,255,255,.92); color: var(--ink);
   display: flex; align-items: center; justify-content: center;
   transition: transform .25s var(--ease);
 }
-.pub-item:hover .pub-play { transform: scale(1.08); }
-.pub-play svg { width: 17px; height: 17px; }
+.film-item:hover .film-zoom { transform: scale(1.08); }
+.film-zoom svg { width: 17px; height: 17px; }
 .video-caption { margin-top: 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,.75); }
 .video-lightbox { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .video-lightbox[hidden] { display: none; }
@@ -303,10 +303,10 @@ body.menu-open .header { background: #fff; }
 .video-lightbox-close { position: absolute; top: 16px; right: 20px; width: 48px; height: 48px; color: #fff; font-size: 34px; line-height: 1; }
 
 /* Page Publicité : grille complète (pas de carrousel) */
-.pub-page { padding-top: clamp(40px, 5vw, 64px); }
+.films-page { padding-top: clamp(40px, 5vw, 64px); }
 @media (max-width: 900px) {
-  .pub-grid.pub-grid--page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; overflow: visible; }
-  .pub-grid.pub-grid--page .pub-item { flex: none; min-width: 0; }
+  .film-grid.film-grid--page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; overflow: visible; }
+  .film-grid.film-grid--page .film-item { flex: none; min-width: 0; }
 }
 
 /* ---------- Manifeste / À propos ---------- */
@@ -510,9 +510,9 @@ body.menu-open .header { background: #fff; }
   .pdp-media { margin: 0 calc(var(--gutter) * -1); }
   .pdp-thumbs { padding: 0 var(--gutter); }
   .pdp-arrow { display: none; }
-  .pub-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); gap: 14px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scrollbar-width: none; }
-  .pub-grid::-webkit-scrollbar { display: none; }
-  .pub-item { flex: 0 0 72%; scroll-snap-align: start; }
+  .film-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); gap: 14px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scrollbar-width: none; }
+  .film-grid::-webkit-scrollbar { display: none; }
+  .film-item { flex: 0 0 72%; scroll-snap-align: start; }
 }
 @media (max-width: 640px) {
   body { font-size: 14.5px; }
