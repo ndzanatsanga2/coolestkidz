@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
   const tags = [
     '<base href="/">',
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="CoolestKidz">',
+    '<meta property="og:site_name" content="COOLESTKIDZ">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:image" content="' + esc(origin + "/logo.png") + '">',

@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
   }
 
   const price = p ? new Intl.NumberFormat("fr-FR").format(p.price || 0).replace(/\u202f|\u00a0/g, " ") + " FCFA" : "";
-  const title = p ? p.name + " — " + price : "CoolestKidz — Mode Premium Camerounaise";
+  const title = p ? p.name + " — " + price : "COOLESTKIDZ — Mode premium camerounaise";
   let base = String((p && p.description) || "Pièce CoolestKidz — qualité premium.").replace(/\s+/g, " ").trim();
   if (base.length > 160) base = base.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   const desc = p
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
   const tags = [
     '<base href="/">',
     '<meta property="og:type" content="product">',
-    '<meta property="og:site_name" content="CoolestKidz">',
+    '<meta property="og:site_name" content="COOLESTKIDZ">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:image" content="' + esc(image) + '">',
