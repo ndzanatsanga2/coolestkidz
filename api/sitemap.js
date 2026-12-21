@@ -1,7 +1,7 @@
 // /sitemap.xml — pages publiques + une entrée par article (pour Google)
 const { fetchRows } = require("./_shared");
 
-const PAGES = ["", "homme.html", "femme.html", "sous-marques.html", "apropos.html", "contact.html"];
+const PAGES = ["", "homme.html", "femme.html", "sous-marques.html", "publicite.html", "apropos.html", "contact.html"];
 
 module.exports = async (req, res) => {
   const host = req.headers["x-forwarded-host"] || req.headers.host || "coolestkidz.vercel.app";
