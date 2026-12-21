@@ -16,13 +16,14 @@
   <meta name="theme-color" content="#0B0B0B">
   <meta name="google-site-verification" content="yt5-lR38pRoPvtNM0ia6H7R-eZw7Jsj9xgSqsYLhAcY">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "@id": "https://coolestkidz.vercel.app/#marque", "name": "COOLESTKIDZ", "alternateName": ["CoolestKidz", "Coolest Kidz", "The Coolestkidz"], "url": "https://coolestkidz.vercel.app/", "logo": "https://coolestkidz.vercel.app/logo.png", "image": "https://coolestkidz.vercel.app/hero-bg.jpg", "description": "Marque de mode camerounaise née à Yaoundé en 2018. Collections Homme et Femme. Wear your culture.", "foundingDate": "2018", "foundingLocation": {"@type": "Place", "name": "Yaoundé, Cameroun"}, "founder": [{"@type": "Person", "name": "Williams Etoga"}, {"@type": "Person", "name": "Steve Tsanga"}], "sameAs": ["https://instagram.com/coolestkidz.community"], "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "telephone": "+237690100325", "availableLanguage": ["French", "English"]}]}, {"@context": "https://schema.org", "@type": "WebSite", "@id": "https://coolestkidz.vercel.app/#site", "name": "COOLESTKIDZ", "alternateName": ["CoolestKidz", "Coolest Kidz"], "url": "https://coolestkidz.vercel.app/", "inLanguage": "fr", "publisher": {"@id": "https://coolestkidz.vercel.app/#marque"}}]</script>
+  <link rel="preload" href="media/film-collection-poster.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="/cat/homme.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="/cat/femme.jpg" as="image" fetchpriority="high">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261228">
+  <link rel="stylesheet" href="styles.css?v=20261229">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -63,6 +64,28 @@
   </nav>
 
   <main id="contenu">
+    <section class="film-hero" aria-label="La collection en vidéo">
+      <div class="container film-hero-inner">
+        <div class="film-hero-text">
+          <span class="eyebrow">La collection</span>
+          <p class="film-hero-title">Wear your<br><em>culture.</em></p>
+          <p class="film-hero-lead">Les pièces phares de la maison, en un film. Touchez la vidéo pour la voir en grand, avec le son.</p>
+          <div class="film-hero-cta">
+            <a class="btn btn-light" href="homme.html">Collection Homme</a>
+            <a class="btn btn-outline-light" href="femme.html">Collection Femme</a>
+          </div>
+        </div>
+        <article class="film-item film-hero-video" tabindex="0" role="button" aria-label="Voir « La collection » en grand, avec le son">
+          <div class="video-frame">
+            <video class="brand-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto" poster="media/film-collection-poster.jpg">
+              <source src="media/film-collection.mp4" type="video/mp4">
+            </video>
+            <span class="film-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="accueil">
       <div class="hero" id="collections">
         <div class="hero-center">
@@ -329,6 +352,6 @@
 
   <script src="vendor/supabase-2.120.1.js"></script>
   <script src="config.js"></script>
-  <script src="script.js?v=20261228"></script>
+  <script src="script.js?v=20261229"></script>
 </body>
 </html>

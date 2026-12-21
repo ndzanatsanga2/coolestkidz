@@ -204,6 +204,24 @@ body.menu-open .header { background: #fff; }
 .hero-center h1 { font-size: clamp(1.1rem, 2vw, 1.5rem); letter-spacing: 0.32em; font-weight: 800; text-transform: uppercase; }
 .hero-center p { margin-top: 10px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,.8); }
 
+/* ---------- Film d'ouverture (accueil) ---------- */
+.film-hero { background: var(--ink); color: #fff; padding: clamp(28px, 4vw, 56px) 0; }
+.film-hero-inner { display: grid; grid-template-columns: 1fr auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.film-hero-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -0.02em; font-size: clamp(3rem, 7vw, 6.4rem); margin-top: 18px; }
+.film-hero-title em { font-style: normal; color: var(--red); }
+.film-hero-lead { margin-top: 22px; max-width: 440px; color: rgba(255,255,255,.7); font-size: 16px; }
+.film-hero-cta { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+.film-hero-video { width: min(420px, calc((100vh - var(--bar-h) - var(--head-h) - 80px) * 9 / 16)); min-width: 260px; }
+.film-hero-video .video-frame { box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+@media (max-width: 900px) {
+  .film-hero { padding: 0 0 40px; }
+  .film-hero-inner { grid-template-columns: 1fr; padding: 0; gap: 28px; }
+  .film-hero-video { order: -1; width: 100%; min-width: 0; }
+  .film-hero-video .video-frame { box-shadow: none; }
+  .film-hero-text { padding: 0 var(--gutter); }
+  .film-hero-title { font-size: clamp(2.8rem, 13vw, 4rem); }
+}
+
 /* ---------- Bandeau défilant ---------- */
 .marquee { background: var(--red); color: #fff; overflow: hidden; white-space: nowrap; padding: 16px 0; }
 .marquee-track { display: inline-flex; gap: 48px; animation: marquee 32s linear infinite; padding-left: 48px; }
