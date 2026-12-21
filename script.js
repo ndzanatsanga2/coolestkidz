@@ -2,6 +2,7 @@
 (function () {
   "use strict";
 
+  document.documentElement.classList.add("ck-js");
   var cfg = window.COOLESTKIDZ_CONFIG || {};
   var LIST_FIELDS = "id,name,category,price,featured,sub_brand_id,sort_order";
   var LIST_FIELDS_NO_SORT = "id,name,category,price,featured,sub_brand_id";
@@ -74,6 +75,29 @@
     m.content = "noindex";
     document.head.appendChild(m);
   }
+
+  // Petit message de confirmation en bas de l'écran
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "ck-toast"; toastEl.setAttribute("role", "status");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+  // Fondu des photos : visibles dès qu'elles sont chargées
+  function markLoaded(root) {
+    (root || document).querySelectorAll("img").forEach(function (img) {
+      if (img.complete && img.naturalWidth) img.classList.add("is-loaded");
+    });
+  }
+  document.addEventListener("load", function (e) {
+    if (e.target && e.target.tagName === "IMG") e.target.classList.add("is-loaded");
+  }, true);
 
   function productImageUrl(p) { return "/img/" + p.id + ".jpg"; }
   // Version réduite de la photo (redimensionnée par Vercel) ; si le service ne répond
@@ -255,6 +279,9 @@
     el.innerHTML = list.length
       ? list.map(function (p) { return productCard(p, opts); }).join("")
       : '<div class="empty">' + emptyHtml + "</div>";
+    // Cascade d'apparition (une carte après l'autre)
+    el.querySelectorAll(".product-card").forEach(function (c, i) { c.style.setProperty("--i", Math.min(i, 12)); });
+    markLoaded(el);
   }
 
   // Tous les articles, du plus récent au plus ancien (requête partagée par la page)
@@ -545,6 +572,9 @@
         var wa1 = document.getElementById("pdpWa1");
         var wa2 = document.getElementById("pdpWa2");
         function updateVariant(price, label) {
+          if (priceEl.textContent && priceEl.textContent !== formatPrice(price)) {
+            priceEl.classList.remove("flash"); void priceEl.offsetWidth; priceEl.classList.add("flash");
+          }
           priceEl.textContent = formatPrice(price);
           labEl.textContent = label || "";
           var msg = "Bonjour COOLESTKIDZ 👋\n\nJe suis intéressé(e) par cet article :\n" + data.name +
@@ -561,7 +591,7 @@
           shareBtn.addEventListener("click", async function () {
             try {
               if (navigator.share) await navigator.share({ title: data.name, url: shareUrl });
-              else { await navigator.clipboard.writeText(shareUrl); shareBtn.textContent = "Lien copié ✓"; }
+              else { await navigator.clipboard.writeText(shareUrl); shareBtn.textContent = "Lien copié ✓"; toast("Lien de l'article copié"); }
             } catch (e) { /* partage annulé */ }
           });
         }
@@ -719,11 +749,43 @@
         "\n" + message;
       window.open("https://wa.me/" + waConfig.wa1.number + "?text=" + encodeURIComponent(text), "_blank", "noopener");
       if (note) note.textContent = "WhatsApp s'est ouvert avec votre message, il ne reste qu'à l'envoyer.";
+      toast("WhatsApp est ouvert avec votre message");
     });
   }
 
   // Images des collections (réglables dans l'admin) : servies directement par
   // /cat/homme.jpg et /cat/femme.jpg (voir api/cat-image.js), sans remplacement en JS.
+
+  // ---------- Micro-interactions ----------
+  // Filet de sécurité : toute photo déjà chargée est rendue visible
+  window.addEventListener("load", function () { markLoaded(document); });
+  setTimeout(function () { markLoaded(document); }, 4000);
+
+  // Apparition douce au défilement (titres de section, engagements, vidéos).
+  // Seuls les éléments encore sous l'écran sont concernés : rien ne clignote au chargement.
+  if ("IntersectionObserver" in window && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); revealIO.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".section-head, .service, .film-item, .about-text, .about-visual, .contact-grid > *").forEach(function (el, i) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("reveal");
+      el.style.transitionDelay = (el.classList.contains("service") || el.classList.contains("film-item") ? (i % 3) * 90 : 0) + "ms";
+      revealIO.observe(el);
+    });
+  }
+
+  // Bouton « Haut de page »
+  (function () {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "to-top"; b.setAttribute("aria-label", "Haut de page"); b.textContent = "↑";
+    document.body.appendChild(b);
+    var onS = function () { b.classList.toggle("show", window.scrollY > window.innerHeight * 1.5); };
+    window.addEventListener("scroll", onS, { passive: true }); onS();
+    b.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  })();
 
   // ---------- Vidéos publicitaires ----------
   var lb = document.getElementById("videoLightbox");

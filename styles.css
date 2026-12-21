@@ -95,9 +95,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 .btn-light { background: #fff; color: var(--ink); }
 .btn-light:hover { background: var(--ink); color: #fff; }
 .btn-outline { border-color: var(--ink); color: var(--ink); }
-.btn-outline:hover { background: var(--ink); color: #fff; }
+.btn-outline { background: linear-gradient(var(--ink), var(--ink)) no-repeat left center / 0% 100%; transition: background-size .4s var(--ease), color .3s var(--ease), border-color .25s; }
+.btn-outline:hover { background-size: 100% 100%; color: #fff; }
 .btn-outline-light { border-color: rgba(255,255,255,.7); color: #fff; }
-.btn-outline-light:hover { background: #fff; color: var(--ink); }
+.btn-outline-light { background: linear-gradient(#fff, #fff) no-repeat left center / 0% 100%; transition: background-size .4s var(--ease), color .3s var(--ease); }
+.btn-outline-light:hover { background-size: 100% 100%; color: var(--ink); }
 .btn-full { width: 100%; }
 .btn[disabled] { opacity: .5; pointer-events: none; }
 .link-arrow {
@@ -556,6 +558,85 @@ body.menu-open .header { background: #fff; }
   .sb-card-body p { font-size: 12.5px; -webkit-line-clamp: 2; }
   .service { padding: 28px 4px; }
   .wa-float { width: 52px; height: 52px; right: 16px; bottom: 16px; }
+}
+
+/* =========================================================
+   Micro-interactions
+   ========================================================= */
+.btn { transition: background .25s var(--ease), background-size .4s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease); }
+.btn:active, .chip:active, .icon-btn:active, .film-zoom:active, .pdp-thumb:active { transform: scale(.96); }
+.link-arrow { transition: color .2s; }
+
+/* Accueil : survoler Homme assombrit Femme, et inversement */
+.hero-panel::after { transition: background .5s var(--ease); }
+.hero:hover .hero-panel:not(:hover)::after { background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.75) 100%); }
+
+/* Cartes : apparition en cascade quand elles s'affichent */
+.product-card { animation: ck-card-in .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes ck-card-in { from { opacity: 0; transform: translateY(16px); } }
+.product-card h3 a { background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px; transition: background-size .35s var(--ease); }
+.product-card:hover h3 a { background-size: 100% 1px; }
+.sb-card { transition: border-color .25s, transform .35s var(--ease), box-shadow .35s var(--ease); }
+.sb-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.08); }
+
+/* Photos : fondu à l'arrivée */
+.ck-js .product-img img, .ck-js .lookbook-item img, .ck-js .sb-card-img img, .ck-js .pdp-slide img { opacity: 0; transition: opacity .6s var(--ease), transform .7s var(--ease); }
+.ck-js .product-img img.is-loaded, .ck-js .lookbook-item img.is-loaded, .ck-js .sb-card-img img.is-loaded, .ck-js .pdp-slide img.is-loaded { opacity: 1; }
+
+/* Prix qui change (variantes) */
+.price.flash { animation: ck-flash .7s var(--ease); }
+@keyframes ck-flash { 0% { color: var(--red); transform: translateY(-2px); } 100% { color: inherit; transform: none; } }
+
+/* Bouton WhatsApp flottant : onde discrète + étiquette au survol */
+.wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); opacity: 0; animation: ck-pulse 6s ease-out 3s infinite; pointer-events: none; }
+@keyframes ck-pulse { 0% { transform: scale(1); opacity: .45; } 18% { transform: scale(1.55); opacity: 0; } 100% { opacity: 0; } }
+.wa-float::after {
+  content: "Commander sur WhatsApp"; position: absolute; right: calc(100% + 12px); top: 50%;
+  transform: translate(8px, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .04em; padding: 8px 12px;
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+@media (hover: hover) { .wa-float:hover::after { opacity: 1; transform: translate(0, -50%); } }
+
+/* Haut de page */
+.to-top {
+  position: fixed; right: 26px; bottom: 88px; z-index: 79; width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.1);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease), background .2s;
+}
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--ink); color: #fff; }
+@media (max-width: 640px) { .to-top { right: 20px; bottom: 80px; width: 40px; height: 40px; } }
+
+/* Message de confirmation */
+.ck-toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 500; transform: translate(-50%, 20px); opacity: 0;
+  background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; padding: 12px 18px; max-width: calc(100vw - 40px); text-align: center;
+  transition: opacity .3s var(--ease), transform .3s var(--ease); pointer-events: none;
+}
+.ck-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Menu mobile : liens en cascade */
+.nav-mobile > a { opacity: 0; transform: translateY(14px); transition: opacity .4s var(--ease), transform .4s var(--ease), color .2s; }
+.nav-mobile.open > a { opacity: 1; transform: none; }
+.nav-mobile.open > a:nth-child(2) { transition-delay: .04s; } .nav-mobile.open > a:nth-child(3) { transition-delay: .08s; }
+.nav-mobile.open > a:nth-child(4) { transition-delay: .12s; } .nav-mobile.open > a:nth-child(5) { transition-delay: .16s; }
+.nav-mobile.open > a:nth-child(6) { transition-delay: .2s; } .nav-mobile.open > a:nth-child(7) { transition-delay: .24s; }
+.nav-mobile.open > a:nth-child(8) { transition-delay: .28s; }
+
+/* Grand format (vidéo, photo) : ouverture douce */
+.video-lightbox:not([hidden]), .img-lightbox:not([hidden]) { animation: ck-fade .3s var(--ease); }
+.video-lightbox:not([hidden]) video, .img-lightbox:not([hidden]) .img-lightbox-frame { animation: ck-zoom .4s var(--ease); }
+@keyframes ck-fade { from { opacity: 0; } }
+@keyframes ck-zoom { from { opacity: 0; transform: scale(.94); } }
+
+/* Rubriques dépliantes */
+.accordion details[open] > *:not(summary) { animation: ck-down .35s var(--ease); }
+@keyframes ck-down { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-js .product-img img, .ck-js .lookbook-item img, .ck-js .sb-card-img img, .ck-js .pdp-slide img, .nav-mobile > a { opacity: 1 !important; transform: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
