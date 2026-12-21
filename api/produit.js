@@ -31,8 +31,8 @@ module.exports = async (req, res) => {
   }
 
   const price = p ? new Intl.NumberFormat("fr-FR").format(p.price || 0).replace(/\u202f|\u00a0/g, " ") + " FCFA" : "";
-  const title = p ? p.name + " — " + price : "COOLESTKIDZ — Mode premium camerounaise";
-  let base = String((p && p.description) || "Pièce CoolestKidz — qualité premium.").replace(/\s+/g, " ").trim();
+  const title = p ? p.name + " · " + price : "COOLESTKIDZ | Mode camerounaise";
+  let base = String((p && p.description) || "Pièce COOLESTKIDZ.").replace(/\s+/g, " ").trim();
   if (base.length > 160) base = base.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   const desc = p
     ? base + " Commande sur WhatsApp."
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
   const tagsHtml = tags.join("\n  ");
 
   let html = TEMPLATE.replace("<head>", "<head>\n  " + tagsHtml);
-  if (p) html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(p.name) + " — CoolestKidz</title>");
+  if (p) html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(p.name) + " | COOLESTKIDZ</title>");
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");

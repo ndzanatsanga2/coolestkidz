@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
   }
   let desc = String((sb && sb.description) || "Une ligne de la maison COOLESTKIDZ.").replace(/\s+/g, " ").trim();
   if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s+\S*$/, "") + "…";
-  const title = sb ? sb.name + " — COOLESTKIDZ" : "Sous-marque — COOLESTKIDZ";
+  const title = sb ? sb.name + " | COOLESTKIDZ" : "Sous-marque | COOLESTKIDZ";
   const url = origin + "/sous-marque/" + (sb ? sb.id : id);
 
   const tags = [

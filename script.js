@@ -461,7 +461,7 @@
         var cat = displayCategory(data.category);
         var shopPage = cat === "Femme" ? "femme.html" : "homme.html";
         var shopLabel = cat === "Femme" ? "Femme" : "Homme";
-        document.title = (data.name || "Article") + " — COOLESTKIDZ";
+        document.title = (data.name || "Article") + " | COOLESTKIDZ";
 
         var crumbEl = document.getElementById("pdpCrumb");
         if (crumbEl) {
@@ -481,7 +481,7 @@
           var pr = v.price != null && v.price !== "" ? Number(v.price) : data.price;
           return (
             '<div class="pdp-slide" data-index="' + i + '" data-price="' + escapeHtml(pr) + '" data-label="' + escapeHtml(v.label || "") + '">' +
-              (src ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(data.name + (v.label ? " — " + v.label : "")) + '"' + (i ? ' loading="lazy"' : "") + ">"
+              (src ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(data.name + (v.label ? ", " + v.label : "")) + '"' + (i ? ' loading="lazy"' : "") + ">"
                    : '<div class="ph">' + escapeHtml(data.name) + "</div>") +
               (v.label ? '<span class="pdp-slide-label">' + escapeHtml(v.label) + "</span>" : "") +
             "</div>"
@@ -491,7 +491,7 @@
         var thumbs = many
           ? '<div class="pdp-thumbs" role="tablist">' + gal.map(function (v, i) {
               var src = safeImg(v.image);
-              return '<button type="button" class="pdp-thumb' + (i === 0 ? " active" : "") + '" data-index="' + i + '" aria-label="Vue ' + (i + 1) + (v.label ? " — " + escapeHtml(v.label) : "") + '">' +
+              return '<button type="button" class="pdp-thumb' + (i === 0 ? " active" : "") + '" data-index="' + i + '" aria-label="Vue ' + (i + 1) + (v.label ? ", " + escapeHtml(v.label) : "") + '">' +
                 (src ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy">' : "") + "</button>";
             }).join("") + "</div>"
           : "";
@@ -519,7 +519,7 @@
             '<div class="price" id="pdpPrice">' + formatPrice(firstPrice) + "</div>" +
             '<p class="pdp-variant-label" id="pdpVariantLabel">' + escapeHtml(firstLabel) + "</p>" +
             variants +
-            '<p class="desc">' + escapeHtml(data.description || "Pièce COOLESTKIDZ — qualité premium.") + "</p>" +
+            '<p class="desc">' + escapeHtml(data.description || "Pièce COOLESTKIDZ.") + "</p>" +
             '<div class="pdp-actions">' +
               '<p class="pdp-wa-label">Commander sur WhatsApp</p>' +
               '<div class="pdp-wa-row" id="pdpWaRow">' +
@@ -535,7 +535,7 @@
                 "<li>Un conseiller confirme la disponibilité, votre taille et les modalités de livraison.</li>" +
               "</ul></details>" +
               "<details><summary>Taille et conseil</summary><p>Indiquez votre taille habituelle dans le message : notre équipe vous oriente vers la bonne coupe avant de valider la commande.</p></details>" +
-              '<details><summary>Partager</summary><p><button type="button" class="link-arrow" id="pdpShare">Copier le lien de l’article</button></p></details>' +
+              '<details><summary>Partager</summary><p><button type="button" class="link-arrow" id="pdpShare">Copier le lien de l&#39;article</button></p></details>' +
             "</div>" +
           "</div>";
 
@@ -682,7 +682,7 @@
           siteEl.innerHTML = '<a class="link-arrow" href="' + escapeHtml(sb.website) + '" target="_blank" rel="noopener">Site officiel</a>';
           siteEl.hidden = false;
         }
-        document.title = sb.name + " — COOLESTKIDZ";
+        document.title = sb.name + " | COOLESTKIDZ";
         var list = await fetchProducts(client, function (q) { return q.eq("sub_brand_id", sbId); });
         var titleEl = document.querySelector(".sb-products-title");
         if (titleEl) titleEl.textContent = list.length ? list.length + (list.length > 1 ? " articles" : " article") : "Articles de cette ligne";
@@ -707,7 +707,7 @@
       if (!name || !message) {
         if (!name) f.name.style.borderColor = "var(--red)";
         if (!message) f.message.style.borderColor = "var(--red)";
-        if (note) note.textContent = "Merci d’indiquer votre nom et votre message.";
+        if (note) note.textContent = "Merci d'indiquer votre nom et votre message.";
         return;
       }
       await loadWaConfig(getClient());
@@ -718,7 +718,7 @@
         "Nom : " + name + "\n" + (email ? "Email : " + email + "\n" : "") +
         "\n" + message;
       window.open("https://wa.me/" + waConfig.wa1.number + "?text=" + encodeURIComponent(text), "_blank", "noopener");
-      if (note) note.textContent = "WhatsApp s’est ouvert avec votre message : il ne reste qu’à l’envoyer.";
+      if (note) note.textContent = "WhatsApp s'est ouvert avec votre message, il ne reste qu'à l'envoyer.";
     });
   }
 
