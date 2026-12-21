@@ -127,6 +127,38 @@
 
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
+  // ---------- Liens vers une section (ex. « Publicité » → index.html#publicite) ----------
+  // Le contenu chargé ensuite (bandeau, articles) pousse les sections vers le bas :
+  // on se réaligne sur la section visée tant que le visiteur n'a pas défilé lui-même.
+  var userScrolled = false;
+  ["wheel", "touchmove", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { userScrolled = true; }, { passive: true });
+  });
+  function hashTarget() {
+    var id = decodeURIComponent((location.hash || "").slice(1));
+    return id ? document.getElementById(id) : null;
+  }
+  function alignToHash(smooth) {
+    var t = hashTarget();
+    if (!t || userScrolled) return;
+    t.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  }
+  window.__ckAlignHash = function () { alignToHash(false); };
+  window.addEventListener("load", function () { alignToHash(false); });
+  // Sur l'accueil, les liens « index.html#… » défilent sans recharger la page
+  var onHome = /(^\/$|\/index\.html$)/.test(location.pathname);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="index.html#"], a[href^="#"]');
+    if (!a || !onHome || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var id = a.getAttribute("href").split("#")[1];
+    var t = id && document.getElementById(id);
+    if (!t) return;
+    e.preventDefault();
+    history.pushState(null, "", "#" + id);
+    userScrolled = false;
+    t.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   // ---------- WhatsApp (numéros réglables depuis l'admin) ----------
   var waConfig = {
     wa1: { number: "237690100325", label: "Commandes" },
@@ -252,6 +284,7 @@
         await loadSubBrandMap(client);
         var list = (await loadNewest(client)).slice(0, FEATURED_COUNT);
         renderGrid(featured, list, "Aucun article pour le moment.", { badge: "Nouveau" });
+        alignToHash(false);
       } catch (e) {
         console.error(e);
         featured.innerHTML = '<div class="empty">Impossible de charger les articles. Réessayez dans un instant.</div>';
@@ -280,6 +313,7 @@
           all.map(function (p, i) { return itemHtml(p, i, false); }).join("") +
           all.map(function (p, i) { return itemHtml(p, i, true); }).join("");
         lookTrack.style.setProperty("--lookbook-duration", Math.max(30, all.length * 4) + "s");
+        alignToHash(false);
 
         // Fenêtre photo (pop-up)
         var lbx = document.getElementById("imgLightbox");
