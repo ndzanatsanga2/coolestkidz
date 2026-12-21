@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Vidéos publicitaires COOLESTKIDZ (9:16) à partir des photos des articles."""
-# Usage : python3 outils/videos-pub.py <dossier avec img/, fonts/ (TTF Archivo/Inter), meta.json> media logo.png
-import json, re, subprocess, sys, math
-from PIL import Image, ImageDraw, ImageFont, ImageChops
+"""Films COOLESTKIDZ (9:16) : photos fixes, fond accordé à chaque photo, fondus enchaînés.
+Usage : python3 videos-films.py <dossier travail : img/, fonts/, meta.json, subs_full.json> <sortie media/> <logo.png>
+"""
+import json, re, subprocess, sys
+from PIL import Image, ImageDraw, ImageFont
 
-BASE = sys.argv[1]           # dossier de travail (img/, fonts/, meta.json)
-OUT = sys.argv[2]            # dossier de sortie (media/ du site)
-LOGO = sys.argv[3]           # logo.png
+BASE, OUT, LOGO = sys.argv[1], sys.argv[2], sys.argv[3]
 W, H, FPS = 720, 1280, 30
+FADE = 0.35  # durée des fondus (s)
 
-INK = (11, 11, 11); LOGO_BG = (12, 8, 9); BONE = (244, 242, 238); RED = (200, 20, 28); WHITE = (255, 255, 255); MUTE = (110, 106, 100)
+INK = (11, 11, 11); LOGO_BG = (12, 8, 9); RED = (200, 20, 28); WHITE = (255, 255, 255)
 F = lambda n, s: ImageFont.truetype(f"{BASE}/fonts/{n}.ttf", s)
-ARCH = "archivo-latin-800-normal"; ARCH6 = "archivo-latin-600-normal"; INTER = "inter-latin-500-normal"; INTER6 = "inter-latin-600-normal"
+ARCH, ARCH6, INTER6 = "archivo-latin-800-normal", "archivo-latin-600-normal", "inter-latin-600-normal"
 
 meta = {p["id"]: p for p in json.load(open(f"{BASE}/meta.json"))}
+subs = {s["id"]: s for s in json.load(open(f"{BASE}/subs_full.json"))}
 logo = Image.open(LOGO).convert("RGBA")
 
 def clean(t):
@@ -22,135 +23,122 @@ def clean(t):
 def price(n):
     return f"{int(n):,}".replace(",", " ") + " FCFA"
 
-def ease(t):  # easeOutCubic
-    t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
-
-def tracked(draw, xy, text, font, fill, track=0, anchor="mm"):
-    """Texte avec espacement des lettres, centré sur xy."""
-    widths = [draw.textlength(c, font=font) for c in text]
-    total = sum(widths) + track * (len(text) - 1)
-    x = xy[0] - total / 2 if anchor[0] == "m" else xy[0]
+def tracked(d, xy, text, font, fill, track=0):
+    widths = [d.textlength(c, font=font) for c in text]
+    x = xy[0] - (sum(widths) + track * (len(text) - 1)) / 2
     for c, w in zip(text, widths):
-        draw.text((x, xy[1]), c, font=font, fill=fill, anchor="l" + anchor[1])
-        x += w + track
+        d.text((x, xy[1]), c, font=font, fill=fill, anchor="lm"); x += w + track
 
-def wrap(draw, text, font, maxw):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
+def wrap(d, text, font, maxw):
+    lines, cur = [], ""
+    for w in text.split():
         t = (cur + " " + w).strip()
-        if draw.textlength(t, font=font) <= maxw: cur = t
+        if d.textlength(t, font=font) <= maxw: cur = t
         else: lines.append(cur); cur = w
     if cur: lines.append(cur)
     return lines
 
-def alpha_img(im, a):
-    if a >= 1: return im
-    im = im.copy(); r, g, b, al = im.split(); im.putalpha(al.point(lambda v: int(v * a))); return im
+def border_color(im):
+    """Couleur médiane du pourtour de la photo : le fond de la diapositive s'y accorde."""
+    w, h = im.size; px = []
+    for x in range(0, w, 4): px += [im.getpixel((x, 2)), im.getpixel((x, h - 3))]
+    for y in range(0, h, 4): px += [im.getpixel((2, y)), im.getpixel((w - 3, y))]
+    return tuple(sorted(p[i] for p in px)[len(px) // 2] for i in range(3))
 
-# ---- Pré-calcul des visuels produit : photo fondue sur fond os (effet « multiply ») ----
-BOX_W, BOX_H = 620, 760
-def product_layer(pid):
+def is_dark(c):
+    return sum(c) / 3 < 110
+
+# ---------- Diapositives (images fixes) ----------
+def slide_product(pid, idx, n):
     im = Image.open(f"{BASE}/img/{pid}.jpg").convert("RGB")
-    im.thumbnail((BOX_W * 1.12, BOX_H * 1.12), Image.LANCZOS)
-    bone = Image.new("RGB", im.size, BONE)
-    out = ImageChops.multiply(im, bone)
-    # Bords adoucis : la photo se fond dans le fond os (pas de rectangle visible)
-    from PIL import ImageFilter
-    m = Image.new("L", im.size, 0); feather = 44
-    ImageDraw.Draw(m).rectangle((feather, feather, im.width - feather, im.height - feather), fill=255)
-    m = m.filter(ImageFilter.GaussianBlur(feather / 2))
-    base = Image.new("RGB", im.size, BONE); base.paste(out, (0, 0), m)
-    return base
-
-def frame_intro(t, title, dur):
-    img = Image.new("RGB", (W, H), LOGO_BG); d = ImageDraw.Draw(img)
-    a = ease(t / 0.6)
-    s = 0.86 + 0.14 * a
-    lg = logo.resize((int(250 * s), int(250 * 539 / 459 * s)), Image.LANCZOS)
-    img.paste(alpha_img(lg, a), ((W - lg.width) // 2, 430 - lg.height // 2), alpha_img(lg, a))
-    a2 = ease((t - 0.35) / 0.5)
-    if a2 > 0:
-        tracked(d, (W / 2, 640 + 20 * (1 - a2)), "COOLESTKIDZ", F(ARCH, 54), tuple(int(c * a2) for c in WHITE), track=10)
-    a3 = ease((t - 0.7) / 0.5)
-    if a3 > 0:
-        col = tuple(int(LOGO_BG[i] + (RED[i] - LOGO_BG[i]) * a3) for i in range(3))
-        tracked(d, (W / 2, 720), title.upper(), F(INTER6, 24), col, track=6)
-    return img
-
-def frame_product(t, p, idx, n, prev_layer, layer, dur):
-    img = Image.new("RGB", (W, H), BONE); d = ImageDraw.Draw(img)
-    # Bandeau haut
-    tracked(d, (W / 2, 70), "COOLESTKIDZ", F(ARCH, 26), INK, track=6)
-    d.text((W - 48, 70), f"{idx + 1:02d} / {n:02d}", font=F(INTER6, 18), fill=MUTE, anchor="rm")
-    # Photo : entrée depuis la droite + zoom lent
-    enter = ease(t / 0.45)
-    zoom = 1.0 + 0.06 * (t / dur)
-    def place(lay, z, xoff):
-        w, h = int(lay.width * z / 1.12), int(lay.height * z / 1.12)
-        im = lay.resize((w, h), Image.BILINEAR)
-        img.paste(im, (int((W - w) / 2 + xoff), int(560 - h / 2)))
-    if prev_layer is not None and enter < 1:
-        place(prev_layer, 1.06, -W * 0.35 * enter)
-        # léger voile pendant la transition
-    place(layer, zoom, W * (1 - enter))
-    # Texte
-    at = ease((t - 0.25) / 0.45)
-    if at > 0:
-        dy = 26 * (1 - at)
-        col = lambda c: tuple(int(BONE[i] + (c[i] - BONE[i]) * at) for i in range(3))
-        tracked(d, (W / 2, 1000 + dy), clean(p["brand"]).upper() or "COOLESTKIDZ", F(INTER6, 21), col(RED), track=5)
-        lines = wrap(d, clean(p["name"]).upper(), F(ARCH, 50), W - 110)[:2]
-        y = 1052 + dy
-        for ln in lines:
-            d.text((W / 2, y), ln, font=F(ARCH, 50), fill=col(INK), anchor="mm"); y += 54
-        d.text((W / 2, y + 10), price(p["price"]), font=F(INTER6, 30), fill=col(INK), anchor="mm")
-    # Bande rouge bas
+    bg = border_color(im)
+    im.thumbnail((640, 800), Image.LANCZOS)
+    s = Image.new("RGB", (W, H), bg); d = ImageDraw.Draw(s)
+    s.paste(im, ((W - im.width) // 2, 560 - im.height // 2))
+    p = meta[pid]; fg = WHITE if is_dark(bg) else INK
+    tracked(d, (W / 2, 70), "COOLESTKIDZ", F(ARCH, 26), fg, track=6)
+    if n: d.text((W - 48, 70), f"{idx + 1:02d} / {n:02d}", font=F(INTER6, 18), fill=fg, anchor="rm")
+    tracked(d, (W / 2, 1005), (clean(p["brand"]) or "COOLESTKIDZ").upper(), F(INTER6, 21), RED, track=5)
+    y = 1056
+    for ln in wrap(d, clean(p["name"]).upper(), F(ARCH, 48), W - 110)[:2]:
+        d.text((W / 2, y), ln, font=F(ARCH, 48), fill=fg, anchor="mm"); y += 52
+    d.text((W / 2, y + 8), price(p["price"]), font=F(INTER6, 30), fill=fg, anchor="mm")
     d.rectangle((0, H - 66, W, H), fill=RED)
     tracked(d, (W / 2, H - 33), "COMMANDE SUR WHATSAPP · +237 690 100 325", F(INTER6, 19), WHITE, track=3)
-    return img
+    return s
 
-def frame_outro(t, dur):
-    img = Image.new("RGB", (W, H), LOGO_BG); d = ImageDraw.Draw(img)
-    a = ease(t / 0.5)
+def slide_intro(title):
+    s = Image.new("RGB", (W, H), LOGO_BG); d = ImageDraw.Draw(s)
+    lg = logo.resize((250, int(250 * 539 / 459)), Image.LANCZOS)
+    s.paste(lg, ((W - lg.width) // 2, 430 - lg.height // 2), lg)
+    tracked(d, (W / 2, 640), "COOLESTKIDZ", F(ARCH, 54), WHITE, track=10)
+    tracked(d, (W / 2, 720), title.upper(), F(INTER6, 24), RED, track=6)
+    return s
+
+def slide_subbrand(sid):
+    sb = subs[sid]
+    s = Image.new("RGB", (W, H), LOGO_BG); d = ImageDraw.Draw(s)
+    try:
+        im = Image.open(f"{BASE}/img/sb{sid}.jpg").convert("RGB")
+        im.thumbnail((520, 640), Image.LANCZOS)
+        s.paste(im, ((W - im.width) // 2, 120))
+        top = 120 + im.height + 70
+    except FileNotFoundError:
+        top = 480
+    tracked(d, (W / 2, top), "SOUS-MARQUE", F(INTER6, 22), RED, track=6)
+    d.text((W / 2, top + 66), clean(sb["name"]).upper(), font=F(ARCH, 76), fill=WHITE, anchor="mm")
+    desc = clean(sb.get("description")) or "Une ligne de la maison COOLESTKIDZ."
+    desc = desc[0].upper() + desc[1:]
+    y = top + 140
+    for ln in wrap(d, desc, F(INTER6, 24), W - 140)[:4]:
+        d.text((W / 2, y), ln, font=F(INTER6, 24), fill=(205, 200, 194), anchor="mm"); y += 34
+    return s
+
+def slide_outro():
+    s = Image.new("RGB", (W, H), LOGO_BG); d = ImageDraw.Draw(s)
     lg = logo.resize((190, int(190 * 539 / 459)), Image.LANCZOS)
-    img.paste(alpha_img(lg, a), ((W - lg.width) // 2, 300), alpha_img(lg, a))
-    fade = lambda c, k: tuple(int(LOGO_BG[i] + (c[i] - LOGO_BG[i]) * ease((t - k) / 0.5)) for i in range(3))
-    d.text((W / 2, 610), "WEAR YOUR", font=F(ARCH, 74), fill=fade(WHITE, 0.15), anchor="mm")
-    d.text((W / 2, 690), "CULTURE.", font=F(ARCH, 74), fill=fade(RED, 0.3), anchor="mm")
-    tracked(d, (W / 2, 820), "COMMANDE SUR WHATSAPP", F(INTER6, 22), fade((190, 186, 180), 0.5), track=5)
-    d.text((W / 2, 872), "+237 690 100 325", font=F(ARCH6, 44), fill=fade(WHITE, 0.55), anchor="mm")
-    tracked(d, (W / 2, 1120), "COOLESTKIDZ.VERCEL.APP", F(INTER6, 20), fade((150, 146, 140), 0.7), track=4)
-    return img
+    s.paste(lg, ((W - lg.width) // 2, 300), lg)
+    d.text((W / 2, 610), "WEAR YOUR", font=F(ARCH, 74), fill=WHITE, anchor="mm")
+    d.text((W / 2, 690), "CULTURE.", font=F(ARCH, 74), fill=RED, anchor="mm")
+    tracked(d, (W / 2, 820), "COMMANDE SUR WHATSAPP", F(INTER6, 22), (190, 186, 180), track=5)
+    d.text((W / 2, 872), "+237 690 100 325", font=F(ARCH6, 44), fill=WHITE, anchor="mm")
+    tracked(d, (W / 2, 1120), "COOLESTKIDZ.VERCEL.APP", F(INTER6, 20), (150, 146, 140), track=4)
+    return s
 
-def render(name, title, ids, slide=1.8, intro=1.6, outro=2.6):
-    layers = [product_layer(i) for i in ids]
-    total = intro + slide * len(ids) + outro
-    nframes = int(total * FPS)
+# ---------- Montage : chaque diapositive reste fixe, fondu enchaîné entre deux ----------
+def render(name, slides, poster_index=1):
+    """slides : liste de (image, durée en s)."""
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p",
+           "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-tune", "stillimage", "-pix_fmt", "yuv420p",
            "-profile:v", "main", "-movflags", "+faststart", "-an", f"{OUT}/{name}.mp4"]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    poster = None
-    for f in range(nframes):
-        t = f / FPS
-        if t < intro:
-            im = frame_intro(t, title, intro)
-        elif t < intro + slide * len(ids):
-            k = int((t - intro) // slide); tt = t - intro - k * slide
-            im = frame_product(tt, meta[ids[k]], k, len(ids), layers[k - 1] if k else None, layers[k], slide)
-            if k == 0 and poster is None and tt > 1.0: poster = im
-        else:
-            im = frame_outro(t - intro - slide * len(ids), outro)
-        ff.stdin.write(im.tobytes())
+    total = 0
+    for i, (img, dur) in enumerate(slides):
+        nf = int(round(dur * FPS)); fade = int(FADE * FPS) if i else 0
+        prev = slides[i - 1][0] if i else None
+        raw = img.tobytes()
+        for f in range(nf):
+            if f < fade:
+                ff.stdin.write(Image.blend(prev, img, (f + 1) / (fade + 1)).tobytes())
+            else:
+                ff.stdin.write(raw)
+        total += dur
     ff.stdin.close(); ff.wait()
-    poster.save(f"{OUT}/{name}-poster.jpg", quality=86)
-    print(name, f"{total:.1f}s", nframes, "images")
+    slides[poster_index][0].save(f"{OUT}/{name}-poster.jpg", quality=86)
+    print(name, f"{total:.1f}s")
 
-VIDEOS = [
-    ("film-mon-poison", "Mon Poison · Nouveautés", [37, 35, 34, 33, 32, 31]),
-    ("film-signature", "Signature Coolestkidz", [7, 13, 14, 15, 18, 30]),
-    ("film-essentiels", "Les essentiels", [36, 19, 17, 16, 10, 23]),
-]
-only = sys.argv[4:] or [v[0] for v in VIDEOS]
-for n, t, ids in VIDEOS:
-    if n in only: render(n, t, ids)
+# 1) Collection : une seule vidéo pour les pièces phares
+COLL = [37, 34, 31, 33, 35, 7, 13, 14, 18, 15, 36, 17]
+render("film-collection",
+       [(slide_intro("La collection"), 1.8)]
+       + [(slide_product(pid, i, len(COLL)), 1.6) for i, pid in enumerate(COLL)]
+       + [(slide_outro(), 2.8)])
+
+# 2) Sous-marques : écran titre puis articles de chaque ligne
+SB = [(2, [37, 34, 31], 1.6), (7, [23, 22, 21, 28, 27, 26, 25, 24], 1.3), (3, [10], 1.8)]
+sl = [(slide_intro("Les sous-marques"), 1.8)]
+for sid, pids, dur in SB:
+    sl.append((slide_subbrand(sid), 2.4))
+    sl += [(slide_product(pid, i, len(pids)), dur) for i, pid in enumerate(pids)]
+sl.append((slide_outro(), 2.8))
+render("film-sous-marques", sl)

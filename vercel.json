@@ -124,7 +124,22 @@
     },
     {
       "source": "/media/pub-:name.mp4",
-      "destination": "/media/film-:name.mp4",
+      "destination": "/media/film-collection.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/media/film-mon-poison.mp4",
+      "destination": "/media/film-collection.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/media/film-signature.mp4",
+      "destination": "/media/film-collection.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/media/film-essentiels.mp4",
+      "destination": "/media/film-collection.mp4",
       "permanent": true
     }
   ]
