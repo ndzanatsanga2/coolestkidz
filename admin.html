@@ -589,7 +589,7 @@
           </div>
           <div class="field">
             <label>Numéro 1 — téléphone</label>
-            <input id="wa1Number" placeholder="237690100325" value="237690100325">
+            <input id="wa1Number" placeholder="237695149577" value="237695149577">
           </div>
           <div class="field" style="margin-top:16px">
             <label>Numéro 2 — libellé</label>
@@ -597,7 +597,7 @@
           </div>
           <div class="field">
             <label>Numéro 2 — téléphone</label>
-            <input id="wa2Number" placeholder="237695149577" value="237695149577">
+            <input id="wa2Number" placeholder="237690100325" value="237690100325">
           </div>
           <div class="modal-actions" style="margin-top:20px">
             <button type="submit" class="btn">Enregistrer</button>
@@ -1366,9 +1366,9 @@
         e.preventDefault();
         const pairs = [
           ['wa1_label', document.getElementById('wa1Label').value.trim() || 'Commandes'],
-          ['wa1_number', (document.getElementById('wa1Number').value || '').replace(/\D/g, '') || '237690100325'],
+          ['wa1_number', (document.getElementById('wa1Number').value || '').replace(/\D/g, '') || '237695149577'],
           ['wa2_label', document.getElementById('wa2Label').value.trim() || 'Service client'],
-          ['wa2_number', (document.getElementById('wa2Number').value || '').replace(/\D/g, '') || '237695149577']
+          ['wa2_number', (document.getElementById('wa2Number').value || '').replace(/\D/g, '') || '237690100325']
         ];
         try {
           for (const [key, value] of pairs) {

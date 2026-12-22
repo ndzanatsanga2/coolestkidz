@@ -64,7 +64,7 @@ def slide_product(pid, idx, n):
         d.text((W / 2, y), ln, font=F(ARCH, 48), fill=fg, anchor="mm"); y += 52
     d.text((W / 2, y + 8), price(p["price"]), font=F(INTER6, 30), fill=fg, anchor="mm")
     d.rectangle((0, H - 66, W, H), fill=RED)
-    tracked(d, (W / 2, H - 33), "COMMANDE SUR WHATSAPP · +237 690 100 325", F(INTER6, 19), WHITE, track=3)
+    tracked(d, (W / 2, H - 33), "COMMANDE SUR WHATSAPP · +237 695 149 577", F(INTER6, 19), WHITE, track=3)
     return s
 
 def slide_intro(title):
@@ -101,7 +101,7 @@ def slide_outro():
     d.text((W / 2, 610), "WEAR YOUR", font=F(ARCH, 74), fill=WHITE, anchor="mm")
     d.text((W / 2, 690), "CULTURE.", font=F(ARCH, 74), fill=RED, anchor="mm")
     tracked(d, (W / 2, 820), "COMMANDE SUR WHATSAPP", F(INTER6, 22), (190, 186, 180), track=5)
-    d.text((W / 2, 872), "+237 690 100 325", font=F(ARCH6, 44), fill=WHITE, anchor="mm")
+    d.text((W / 2, 872), "+237 695 149 577", font=F(ARCH6, 44), fill=WHITE, anchor="mm")
     tracked(d, (W / 2, 1120), "COOLESTKIDZ.VERCEL.APP", F(INTER6, 20), (150, 146, 140), track=4)
     return s
 

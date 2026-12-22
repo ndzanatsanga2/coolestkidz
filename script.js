@@ -185,8 +185,8 @@
 
   // ---------- WhatsApp (numéros réglables depuis l'admin) ----------
   var waConfig = {
-    wa1: { number: "237690100325", label: "Commandes" },
-    wa2: { number: "237695149577", label: "Service client" }
+    wa1: { number: "237695149577", label: "Commandes" },
+    wa2: { number: "237690100325", label: "Service client" }
   };
   function formatWa(num) {
     var d = String(num).replace(/\D/g, "");
