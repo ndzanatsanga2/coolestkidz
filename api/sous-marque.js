@@ -39,12 +39,24 @@ module.exports = async (req, res) => {
     '<meta property="og:site_name" content="COOLESTKIDZ">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
-    '<meta property="og:image" content="' + esc(origin + "/logo.png") + '">',
+    '<meta property="og:image" content="' + esc(origin + "/media/og-coolestkidz.jpg") + '">',
+    '<meta property="og:locale" content="fr_FR">',
     '<meta property="og:url" content="' + esc(url) + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="description" content="' + esc(desc) + '">',
   ];
-  if (sb) tags.push('<link rel="canonical" href="' + esc(url) + '">');
+  if (sb) {
+    tags.push('<link rel="canonical" href="' + esc(url) + '">');
+    const crumb = {
+      "@context": "https://schema.org", "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: origin + "/" },
+        { "@type": "ListItem", position: 2, name: "Sous-marques", item: origin + "/sous-marques.html" },
+        { "@type": "ListItem", position: 3, name: sb.name, item: url },
+      ],
+    };
+    tags.push('<script type="application/ld+json">' + JSON.stringify(crumb).replace(/</g, "\\u003c") + "</script>");
+  }
   else tags.push('<meta name="robots" content="noindex">');
 
   let html = TEMPLATE.replace("<head>", "<head>\n  " + tags.join("\n  "));

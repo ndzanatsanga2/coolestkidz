@@ -492,7 +492,7 @@
 
         var crumbEl = document.getElementById("pdpCrumb");
         if (crumbEl) {
-          crumbEl.innerHTML = '<a href="index.html">Accueil</a><span aria-hidden="true">/</span><a href="' + shopPage + '">' + shopLabel + '</a><span aria-hidden="true">/</span><span>' + escapeHtml(data.name) + "</span>";
+          crumbEl.innerHTML = '<a href="/">Accueil</a><span aria-hidden="true">/</span><a href="' + shopPage + '">' + shopLabel + '</a><span aria-hidden="true">/</span><span>' + escapeHtml(data.name) + "</span>";
         }
 
         var gal = data.gallery;

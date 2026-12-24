@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
   const origin = "https://" + host;
   let p = null;
   try {
-    p = await fetchProduct(id, "id,name,price,description,sub_brand_id");
+    p = await fetchProduct(id, "id,name,price,description,sub_brand_id,category");
     if (p && p.sub_brand_id) {
       const sb = await fetchRows("sub_brands?select=name&id=eq." + Number(p.sub_brand_id));
       if (sb && sb[0]) p.brandName = sb[0].name;
@@ -43,6 +43,7 @@ module.exports = async (req, res) => {
   const tags = [
     '<base href="/">',
     '<meta property="og:type" content="product">',
+    '<meta property="og:locale" content="fr_FR">',
     '<meta property="og:site_name" content="COOLESTKIDZ">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
@@ -65,6 +66,17 @@ module.exports = async (req, res) => {
       offers: { "@type": "Offer", url: url, priceCurrency: "XAF", price: Number(p.price) || 0 },
     };
     tags.push('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>");
+    // Fil d'Ariane pour Google : Accueil › Homme / Femme › article
+    const isF = /femme|women|woman|enfant|kid/i.test(p.category || "");
+    const crumb = {
+      "@context": "https://schema.org", "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: origin + "/" },
+        { "@type": "ListItem", position: 2, name: isF ? "Femme" : "Homme", item: origin + (isF ? "/femme.html" : "/homme.html") },
+        { "@type": "ListItem", position: 3, name: p.name, item: url },
+      ],
+    };
+    tags.push('<script type="application/ld+json">' + JSON.stringify(crumb).replace(/</g, "\\u003c") + "</script>");
   }
   const tagsHtml = tags.join("\n  ");
 
