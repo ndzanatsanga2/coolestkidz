@@ -837,7 +837,6 @@
           supabaseClient.from('sub_brands').select('id')
         ]);
         const list = prods || [];
-        allProductsCache = list;
         const main = list.filter(p => !p.sub_brand_id);
         const subP = list.filter(p => p.sub_brand_id);
         const feat = list.filter(p => p.featured);
@@ -897,26 +896,33 @@
       loadDashboard();
     }
 
+    let movingProduct = false;
     window.moveProduct = async function(id, dir) {
-      const main = (allProductsCache || []).filter(p => !p.sub_brand_id)
-        .slice()
-        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0) || b.id - a.id);
+      if (movingProduct) return;
+      // allProductsCache est dans l'ordre affiché sur le site (sous-marques comprises)
+      const all = (allProductsCache || []).slice();
+      const main = all.filter(p => !p.sub_brand_id);
       const idx = main.findIndex(p => p.id === id);
-      if (idx < 0) return;
       const j = idx + dir;
-      if (j < 0 || j >= main.length) return;
-      const a = main[idx];
-      const b = main[j];
-      const orderA = a.sort_order != null ? a.sort_order : a.id;
-      const orderB = b.sort_order != null ? b.sort_order : b.id;
-      const { error: e1 } = await supabaseClient.from('products').update({ sort_order: orderB }).eq('id', a.id);
-      const { error: e2 } = await supabaseClient.from('products').update({ sort_order: orderA }).eq('id', b.id);
-      if (e1 || e2) {
-        showStatus((e1 || e2).message + ' — exécute admin-ops.sql (colonne sort_order)', 'err');
-        return;
+      if (idx < 0 || j < 0 || j >= main.length) return;
+      const posA = all.indexOf(main[idx]);
+      const posB = all.indexOf(main[j]);
+      [all[posA], all[posB]] = [all[posB], all[posA]];
+      // Renumérote 1, 2, 3… : les nouveaux articles ont tous l'ordre 0, un simple
+      // échange ne changerait rien. Seules les lignes différentes sont enregistrées.
+      const changes = all.map((p, i) => ({ id: p.id, sort_order: i + 1, old: p.sort_order }))
+        .filter(c => c.sort_order !== c.old);
+      movingProduct = true;
+      try {
+        const results = await Promise.all(changes.map(c =>
+          supabaseClient.from('products').update({ sort_order: c.sort_order }).eq('id', c.id)));
+        const failed = results.find(r => r.error);
+        if (failed) showStatus(failed.error.message + ' — exécute admin-ops.sql (colonne sort_order)', 'err');
+        else showStatus('Ordre mis à jour', 'ok');
+        await loadProducts();
+      } finally {
+        movingProduct = false;
       }
-      showStatus('Ordre mis à jour', 'ok');
-      loadProducts();
     };
 
     function exportProductsCsv() {
@@ -935,7 +941,7 @@
           return '"' + s.replace(/"/g, '""') + '"';
         };
         const lines = [header.join(',')].concat(list.map(p => header.map(h => esc(p[h])).join(',')));
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1127,9 +1133,14 @@
       if (typeof gal === 'string') { try { gal = JSON.parse(gal); } catch (e) { gal = []; } }
       if (!Array.isArray(gal)) gal = [];
       if (gal.length) {
-        productVariants = gal.map(v => ({ image: v.image || '', label: v.label || '', price: v.price != null ? v.price : '' }));
+        productVariants = gal.map(v => ({
+          image: v.image || '',
+          label: v.label || '',
+          // Même prix que l'article : champ vide, la photo suit le prix de l'article
+          price: v.price != null && Number(v.price) !== Number(data.price) ? v.price : ''
+        }));
       } else if (data.image) {
-        productVariants = [{ image: data.image, label: '', price: data.price || '' }];
+        productVariants = [{ image: data.image, label: '', price: '' }];
       } else {
         productVariants = [{ image: '', label: '', price: '' }];
       }
@@ -1157,7 +1168,7 @@
           .map(v => ({
             image: v.image,
             label: (v.label || '').trim(),
-            price: (v.price !== '' && v.price != null) ? parseInt(v.price, 10) : basePrice
+            price: (v.price !== '' && v.price != null) ? parseInt(v.price, 10) : null // null = prix de l'article
           }));
         if (!gallery.length) {
           showStatus('Ajoute au moins une photo', 'err');
